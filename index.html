@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>פנקס שיעורים</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --sky:#eef2f8;
+  --card:#fff;
+  --ink:#232d40;
+  --mut:#5d6675;
+  --line:#d9e1ee;
+  --blue:#2b66c4;
+  --soft:#e3ecfb;
+  --bad:#b3261e;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  background:linear-gradient(180deg,#f8f9fc,var(--sky) 420px,#e6ecf6) var(--sky);
+  color:var(--ink);
+  font:16px/1.55 Heebo,system-ui,Arial,sans-serif;
+}
+.wrap{
+  max-width:560px;
+  margin:auto;
+  padding:16px 16px 48px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.tabs{
+  display:flex;
+  background:#fff;
+  border:2px solid var(--blue);
+  border-radius:99px;
+  padding:4px;
+  gap:4px;
+  box-shadow:0 4px 14px #2b66c418;
+}
+.tabs button{
+  flex:1;
+  border:2px solid transparent;
+  border-radius:99px;
+  background:none;
+  padding:10px;
+  font-weight:700;
+  color:var(--ink);
+}
+.tabs button[aria-current=page]{
+  background:var(--blue);
+  border-color:var(--blue);
+  color:#fff;
+}
+button{
+  font:inherit;
+  font-weight:600;
+  color:var(--ink);
+  background:#fff;
+  border:2px solid var(--blue);
+  border-radius:12px;
+  padding:9px 14px;
+  cursor:pointer;
+  transition:background-color .2s,transform .1s;
+}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5}
+.pri{
+  background:var(--blue);
+  border:2px solid #1d4ed8;
+  color:#fff;
+  font-weight:700;
+  font-size:1.08rem;
+  padding:14px;
+  border-radius:16px;
+  box-shadow:0 8px 20px #2b66c440;
+}
+:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.sheet{
+  background:var(--card);
+  border:2px solid var(--blue);
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:0 10px 30px #2b66c41a;
+}
+.hd{
+  background:linear-gradient(90deg,#4f93e8,#2b62bd);
+  color:#fff;
+  text-align:center;
+  font-size:1.35rem;
+  font-weight:800;
+  padding:13px;
+  margin:0;
+}
+.ln{
+  display:grid;
+  grid-template-columns:112px 1fr;
+  border-bottom:1.5px solid #c9d6ec;
+  min-height:58px;
+}
+.ln>.k{
+  background:var(--soft);
+  font-weight:700;
+  font-size:.92rem;
+  padding:0 12px;
+  display:flex;
+  align-items:center;
+  border-left:1.5px solid #c9d6ec;
+}
+.ln>.v{
+  padding:7px 10px;
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+input{
+  font:inherit;
+  color:var(--ink);
+  border:2px solid var(--blue);
+  border-radius:10px;
+  background:#f6fbff;
+  padding:8px 10px;
+  min-width:0;
+  width:100%;
+}
+input:focus{
+  background:#fff;
+  border-color:#1d4ed8;
+  outline:0;
+}
+.v input{flex:1 1 95px}
+.pick{
+  border:2px solid var(--blue);
+  border-radius:99px;
+  padding:6px 13px;
+  font-size:.92rem;
+  font-weight:700;
+  background:#fff;
+  color:var(--ink);
+}
+.pick[aria-pressed=true]{
+  background:var(--blue);
+  border-color:#1d4ed8;
+  color:#fff;
+}
+.pick-contact{
+  border:2px solid var(--blue);
+  border-radius:99px;
+  padding:6px 12px;
+  font-size:.86rem;
+  font-weight:700;
+  background:var(--soft);
+  color:var(--blue);
+}
+.nt{
+  padding:12px;
+  border-bottom:1.5px solid #c9d6ec;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.nt>b,.sg>b{font-weight:700;color:var(--blue)}
+.nums{margin-top:6px;white-space:normal}
+.num{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  border-bottom:1px solid var(--line);
+}
+.num span{
+  width:28px;
+  color:var(--blue);
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.num input{
+  background:none;
+  border:0;
+  border-radius:0;
+  padding:7px 4px;
+}
+.sg{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  padding:10px 12px;
+}
+.box{
+  background:#fff;
+  border:2px solid var(--blue);
+  border-radius:18px;
+  padding:14px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  box-shadow:0 6px 18px #2b66c412;
+}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label.f{
+  font-size:.82rem;
+  color:var(--mut);
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  min-width:0;
+}
+h2{margin:6px 2px 0;font-size:1.15rem}
+.mut{color:var(--mut);font-size:.87rem}
+details{
+  background:#fff;
+  border:2px solid var(--blue);
+  border-radius:16px;
+  overflow:hidden;
+}
+summary{
+  cursor:pointer;
+  padding:12px 14px;
+  display:flex;
+  gap:10px;
+  justify-content:space-between;
+  align-items:center;
+}
+details .sheet{
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  border-top:2px solid var(--blue);
+}
+.acts{
+  display:flex;
+  gap:8px;
+  padding:10px 12px;
+  flex-wrap:wrap;
+}
+.bad{
+  color:var(--bad);
+  border-color:var(--bad);
+}
+.msg{
+  background:var(--soft);
+  border:2px solid var(--blue);
+  border-radius:14px;
+  padding:11px 14px;
+  font-weight:600;
+}
+dialog{
+  border:2px solid var(--blue);
+  border-radius:18px;
+  padding:18px;
+  color:var(--ink);
+  width:min(380px,92vw);
+}
+dialog::backdrop{background:#10304e88}
+dialog.doc{
+  width:min(560px,96vw);
+  max-height:92vh;
+  padding:14px;
+}
+dialog.doc img{
+  width:100%;
+  display:block;
+  border:2px solid var(--blue);
+  border-radius:10px;
+  margin:10px 0;
+}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.enter{animation:in .25s ease}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#brand{
+  width:100%;
+  height:auto;
+  display:block;
+  border-radius:16px;
+  background:#fff;
+  border:2px solid var(--blue);
+  box-shadow:0 12px 30px #23324d26;
+}
+#car{
+  width:100%;
+  height:auto;
+  display:block;
+  opacity:.85;
+}
+.quick{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:2px 0 6px;
+  margin-bottom:4px;
+}
+.quick button{
+  white-space:nowrap;
+  border-radius:99px;
+  flex:none;
+}
+.save{
+  position:sticky;
+  bottom:10px;
+  z-index:2;
+  width:100%;
+  margin-top:14px;
+}
+.clr{
+  width:100%;
+  margin-top:8px;
+  background:#fff;
+  border:2px solid var(--blue);
+  font-weight:700;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+}
+.stat{
+  background:#fff;
+  border:2px solid var(--blue);
+  border-radius:16px;
+  padding:10px 6px;
+  text-align:center;
+  box-shadow:0 4px 12px #2b66c412;
+}
+.stat b{
+  display:block;
+  font-size:1.5rem;
+  font-weight:800;
+  color:var(--blue);
+  font-variant-numeric:tabular-nums;
+}
+.stat span{font-size:.78rem;color:var(--mut)}
+.stu{box-shadow:0 6px 18px #23324d0f}
+.stu>summary{justify-content:flex-start;gap:12px}
+.av{
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  border:2px solid var(--blue);
+  background:linear-gradient(135deg,#5ea0ee,#2a5fba);
+  color:#fff;
+  font-weight:800;
+  display:grid;
+  place-items:center;
+  flex:none;
+}
+.who{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+}
+.in{
+  padding:0 10px 12px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.in details{
+  background:var(--sky);
+  border:2px solid var(--blue);
+  border-radius:12px;
+}
+.due{
+  font-size:.78rem;
+  font-weight:700;
+  color:var(--bad);
+  border:2px solid var(--bad);
+  background:#fde8e6;
+  border-radius:99px;
+  padding:1px 9px;
+  white-space:nowrap;
+}
+.toggle{border:2px solid var(--blue)}
+.toggle[aria-pressed=true]{
+  background:var(--blue);
+  border-color:#1d4ed8;
+  color:#fff;
+}
+.wa{
+  background:#25d366;
+  border:2px solid #128c45;
+  color:#073b1a;
+  font-weight:800;
+  font-size:1.02rem;
+  display:flex;
+  gap:9px;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  padding:12px;
+  border-radius:14px;
+  text-decoration:none;
+}
+.wa svg{width:22px;height:22px;flex:none}
+.file{
+  display:block;
+  text-align:center;
+  border:2px dashed var(--blue);
+  border-radius:14px;
+  padding:12px;
+  cursor:pointer;
+  font-weight:700;
+  color:var(--blue);
+  background:#f6fbff;
+}
+.crow{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:8px 10px;
+  background:#f6fbff;
+  border:2px solid var(--blue);
+  border-radius:12px;
+}
+.crow-acts{display:flex;gap:6px;flex:none}
+.crow-acts button{padding:4px 10px;font-size:.82rem;border-radius:99px}
+.dir-form{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:10px;
+  background:var(--soft);
+  border:2px solid var(--blue);
+  border-radius:12px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="brand" width="1100" height="640" role="img" aria-label="משה וויצמן, מורה לנהיגה פרטי מסחרי, 050-6273227"></canvas>
+  <nav class="tabs" id="tabs"></nav>
+  <div id="msg" role="status"></div>
+  <main id="main"></main>
+  <canvas id="car" width="900" height="260" aria-hidden="true"></canvas>
+</div>
+<dialog id="dlg"></dialog>
+<script>
+"use strict";
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const fmt = d => d ? d.slice(8) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4) : "—";
+const uid = () => "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const read = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const removeKey = k => { try { localStorage.removeItem(k); } catch (e) {} };
+
+// Start fresh on every load without restoring any previous draft
+removeKey("pn-draft");
+
+const PLACES = ["שופרסל לין", "בוקרים", "מת״מ"];
+const DURATIONS = ["רגיל", "כפול"];
+const blank = () => ({
+  id: "",
+  first: "",
+  last: "",
+  date: iso(new Date()),
+  time: "",
+  duration: "רגיל",
+  durationOther: false,
+  pickup: "",
+  other: false,
+  paid: "",
+  amount: "",
+  notes: "",
+  sign: read("pn-sign", "משה")
+});
+
+/* ---------- State ---------- */
+let items = read("pn-items", {});
+let contacts = read("pn-contacts", {});
+let tab = "new";
+let form = blank();
+let q = { text: "", first: "", last: "", date: "" };
+let openId = "";
+let onlyDue = false;
+const openStu = new Set();
+
+function saveItems() { write("pn-items", items); }
+function saveContacts() { write("pn-contacts", contacts); }
+
+/* ---------- Download Helper ---------- */
+function triggerDownload(filename, data, mimeType) {
+  const blob = data instanceof Blob ? data : new Blob([data], { type: mimeType || "application/octet-stream" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+/* ---------- Data Formatting ---------- */
+const full = x => (String(x.first || "") + " " + String(x.last || "")).trim();
+const norm = s => String(s || "").toLowerCase().replace(/["'׳״]/g, "").trim();
+const key = x => norm(full(x));
+const when = x => (x.date || "") + " " + (x.time || "") + " " + (x.id || "");
+const payText = x => {
+  if (x.paid === "yes") return "התקבל" + (Number(x.amount) ? " ₪" + Number(x.amount) : "");
+  if (x.paid === "no") return "לא התקבל" + (Number(x.amount) ? " (₪" + Number(x.amount) + ")" : "");
+  return Number(x.amount) ? "₪" + Number(x.amount) : "—";
+};
+const rows = x => [
+  ["שם התלמיד", full(x)],
+  ["תאריך השיעור", fmt(x.date)],
+  ["שעת התחלה", x.time || "—"],
+  ["משך השיעור", x.duration || "—"],
+  ["איסוף מנק׳", x.pickup || "—"],
+  ["קבלת תשלום", payText(x)]
+];
+const numbered = t => String(t || "").split("\n").map(v => v.replace(/^\d{1,2}\.\s*/, "").trim()).filter(Boolean).map((v, i) => (i + 1) + ". " + v).join("\n");
+const view = x => {
+  const filledNotes = numbered(x.notes);
+  return `<div class="sheet">${rows(x).map(([k, v]) => `<div class="ln"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join("")}<div class="nt"><b>הערות</b><br>${esc(filledNotes || "—")}</div><div class="sg"><b>חתימת המורה:</b> ${esc(x.sign)}</div></div>`;
+};
+const asText = x => ["סיכום שיעור", ...rows(x).map(r => r.join(": ")), "", "הערות:", numbered(x.notes) || "—", "", "חתימת המורה: " + x.sign].join("\n");
+const isOther = () => !!form.other || (!!form.pickup && !PLACES.includes(form.pickup));
+const isDurationOther = () => !!form.durationOther || (!!form.duration && !DURATIONS.includes(form.duration));
+
+function byStudent(list) {
+  const g = {};
+  for (const x of list) {
+    const k = key(x);
+    if (!g[k]) g[k] = [];
+    g[k].push(x);
+  }
+  for (const a of Object.values(g)) {
+    a.sort((a, b) => when(b).localeCompare(when(a)));
+  }
+  return g;
+}
+
+const lessonNo = x => Object.values(items).filter(y => key(y) === key(x) && when(y) <= when(x)).length;
+
+/* ---------- Brand Canvas Art ---------- */
+const FONT = "Heebo,Arial,sans-serif";
+const GRAY = "#55595f";
+
+function txt(c, t, x, y, size, weight = 400, color = GRAY, align = "right", dir = "rtl") {
+  c.save();
+  c.direction = dir;
+  c.textAlign = align;
+  c.textBaseline = "alphabetic";
+  c.fillStyle = color;
+  c.font = `${weight} ${size}px ${FONT}`;
+  c.fillText(t, x, y);
+  c.restore();
+}
+
+function car(c, x, y, w) {
+  c.save();
+  c.translate(x, y);
+  c.scale(w / 900, w / 900);
+  const g = c.createLinearGradient(0, 40, 0, 230);
+  g.addColorStop(0, "#c3c9d3");
+  g.addColorStop(0.55, "#4a5263");
+  g.addColorStop(1, "#c9ced8");
+  c.fillStyle = g;
+  c.fill(new Path2D("M20 205C90 170 190 148 300 138C370 78 455 42 560 42C660 44 730 84 782 130C840 142 875 165 890 196L845 205C835 165 805 145 765 145C722 145 692 172 686 212L322 214C318 174 288 152 248 152C205 152 172 176 165 214L60 222Z"));
+  c.fillStyle = "#f4f6fa";
+  c.fill(new Path2D("M345 134C400 88 465 62 535 60L528 126Z"));
+  c.fill(new Path2D("M550 60C625 62 688 90 732 126L543 126Z"));
+  c.strokeStyle = "#fff";
+  c.lineWidth = 9;
+  c.lineCap = "round";
+  c.stroke(new Path2D("M110 188C260 158 520 160 700 150"));
+  c.strokeStyle = "#7b8496";
+  c.lineWidth = 11;
+  for (const cx of [248, 765]) {
+    c.beginPath();
+    c.arc(cx, 222, 52, Math.PI * 1.08, Math.PI * 1.92);
+    c.stroke();
+  }
+  c.restore();
+}
+
+function sign(c, x, y, n) {
+  c.fillStyle = "#2f64b8";
+  c.fillRect(x, y, n, n);
+  c.fillStyle = "#fff";
+  c.beginPath();
+  c.moveTo(x + n / 2, y + n * 0.14);
+  c.lineTo(x + n * 0.9, y + n * 0.8);
+  c.lineTo(x + n * 0.1, y + n * 0.8);
+  c.closePath();
+  c.fill();
+  txt(c, "ל", x + n / 2, y + n * 0.69, n * 0.34, 800, "#111", "center");
+}
+
+function blueTab(c, w, h) {
+  const shape = (dx, fill) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(w - h * 0.2 + dx, 0);
+    c.quadraticCurveTo(w + dx, 0, w + dx, h * 0.2);
+    c.lineTo(w + dx, h * 0.8);
+    c.quadraticCurveTo(w + dx, h, w - h * 0.2 + dx, h);
+    c.lineTo(0, h);
+    c.closePath();
+    c.fill();
+  };
+  shape(16, "#3b4d72");
+  const g = c.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, "#5ea0ee");
+  g.addColorStop(1, "#2a5fba");
+  shape(0, g);
+}
+
+function paper(c, w, h) {
+  const g = c.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, "#fff");
+  g.addColorStop(1, "#e9ecf3");
+  c.fillStyle = g;
+  c.fillRect(0, 0, w, h);
+}
+
+function drawPhoneIcon(c, x, y, size, color = "#2b66c4") {
+  c.save();
+  const r = size * 0.56;
+  c.fillStyle = "#e3ecfb";
+  c.strokeStyle = color;
+  c.lineWidth = Math.max(2, size * 0.06);
+  c.beginPath();
+  c.arc(x, y, r, 0, Math.PI * 2);
+  c.fill();
+  c.stroke();
+
+  const scale = (size * 0.68) / 24;
+  c.translate(x - (12 * scale), y - (12 * scale));
+  c.scale(scale, scale);
+  c.fillStyle = color;
+  c.fill(new Path2D("M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"));
+  c.restore();
+}
+
+function drawHangingSign(c) {
+  const pinX = 75;
+  const pinY = 124;
+  const sw = 140;
+  const sh = 56;
+  const sx = 5;
+  const sy = 186;
+  const eyeLeftX = sx + 18;
+  const eyeRightX = sx + sw - 18;
+  const eyeY = sy;
+
+  // Triangular hanging string with soft shadow
+  c.save();
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  c.strokeStyle = "rgba(15, 23, 42, 0.35)";
+  c.lineWidth = 3.2;
+  c.beginPath();
+  c.moveTo(eyeLeftX, eyeY + 2);
+  c.lineTo(pinX, pinY + 2);
+  c.lineTo(eyeRightX, eyeY + 2);
+  c.stroke();
+
+  c.strokeStyle = "#f1f5f9";
+  c.lineWidth = 2.4;
+  c.beginPath();
+  c.moveTo(eyeLeftX, eyeY);
+  c.lineTo(pinX, pinY);
+  c.lineTo(eyeRightX, eyeY);
+  c.stroke();
+  c.restore();
+
+  // Silver thumbtack
+  c.save();
+  c.shadowColor = "rgba(15, 23, 42, 0.45)";
+  c.shadowBlur = 6;
+  c.shadowOffsetY = 2;
+  const nailGrad = c.createRadialGradient(pinX - 2, pinY - 2, 1, pinX, pinY, 7.5);
+  nailGrad.addColorStop(0, "#ffffff");
+  nailGrad.addColorStop(0.55, "#cbd5e1");
+  nailGrad.addColorStop(1, "#475569");
+  c.fillStyle = nailGrad;
+  c.beginPath();
+  c.arc(pinX, pinY, 7, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+
+  // Solid vibrant yellow sign body (no white glare/fade)
+  c.save();
+  c.shadowColor = "rgba(15, 23, 42, 0.38)";
+  c.shadowBlur = 12;
+  c.shadowOffsetY = 5;
+  const yellowGrad = c.createLinearGradient(sx, sy, sx, sy + sh);
+  yellowGrad.addColorStop(0, "#FFE100");
+  yellowGrad.addColorStop(1, "#FFD200");
+  c.fillStyle = yellowGrad;
+  c.beginPath();
+  if (c.roundRect) c.roundRect(sx, sy, sw, sh, 7);
+  else c.rect(sx, sy, sw, sh);
+  c.fill();
+  c.restore();
+
+  // Crisp double black border
+  c.save();
+  c.strokeStyle = "#111111";
+  c.lineWidth = 2.2;
+  c.beginPath();
+  if (c.roundRect) c.roundRect(sx + 1, sy + 1, sw - 2, sh - 2, 6);
+  else c.rect(sx + 1, sy + 1, sw - 2, sh - 2);
+  c.stroke();
+
+  c.lineWidth = 1.5;
+  c.beginPath();
+  if (c.roundRect) c.roundRect(sx + 5, sy + 5, sw - 10, sh - 10, 4);
+  else c.rect(sx + 5, sy + 5, sw - 10, sh - 10);
+  c.stroke();
+  c.restore();
+
+  // Two small metallic eyelets
+  for (const ex of [eyeLeftX, eyeRightX]) {
+    c.save();
+    c.fillStyle = "#e2e8f0";
+    c.strokeStyle = "#334155";
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.arc(ex, eyeY + 3, 3, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+    c.fillStyle = "#1e293b";
+    c.beginPath();
+    c.arc(ex, eyeY + 3, 1.2, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+
+  // Bold centered text
+  txt(c, "נהג/ת חדש/ה", pinX, sy + 36, 21, 800, "#111111", "center", "rtl");
+}
+
+function drawBrand() {
+  const brandEl = $("#brand");
+  if (brandEl) {
+    const c = brandEl.getContext("2d");
+    paper(c, 1100, 640);
+    blueTab(c, 150, 375);
+    drawHangingSign(c);
+    txt(c, "משה וויצמן", 1010, 195, 118, 800);
+    txt(c, "מורה לנהיגה פרטי מסחרי", 1010, 270, 50, 700);
+    drawPhoneIcon(c, 226, 360, 52, "#2b66c4");
+    txt(c, "050-6273227", 272, 378, 52, 700, GRAY, "left", "ltr");
+    sign(c, 730, 335, 115);
+    car(c, 450, 440, 660);
+    txt(c, "למידה, רגישות, שיפור -", 430, 522, 36, 500);
+    txt(c, "המפתח לנהיגה בטוחה", 430, 575, 36, 500);
+  }
+  const carEl = $("#car");
+  if (carEl) {
+    const k = carEl.getContext("2d");
+    k.clearRect(0, 0, 900, 260);
+    car(k, 0, 0, 900);
+  }
+}
+
+/* ---------- Printable Report Canvas & PDF ---------- */
+function wrapText(c, t, max, size) {
+  c.font = `400 ${size}px ${FONT}`;
+  const out = [];
+  for (const para of String(t || "").split("\n")) {
+    let line = "";
+    for (let word of para.split(" ")) {
+      const next = line ? line + " " + word : word;
+      if (c.measureText(next).width <= max) { line = next; continue; }
+      if (line) out.push(line);
+      while (c.measureText(word).width > max) {
+        let i = word.length;
+        while (c.measureText(word.slice(0, i)).width > max) i--;
+        out.push(word.slice(0, i));
+        word = word.slice(i);
+      }
+      line = word;
+    }
+    out.push(line);
+  }
+  return out;
+}
+
+function drawDoc(x) {
+  const cv = document.createElement("canvas");
+  const W = 1240, m = 70, R = W - m, IW = W - 2 * m;
+  const probe = cv.getContext("2d");
+  const lines = numbered(x.notes).split("\n").filter(Boolean).map((t, i) => {
+    const n = t.match(/^(\d{1,2})\.\s*/);
+    return { n: n ? n[1] : String(i + 1), w: wrapText(probe, n ? t.slice(n[0].length) : t, IW - 150, 34) };
+  });
+  const pick = wrapText(probe, x.pickup || "—", 620, 36);
+  const rowsH = [Math.max(96, 50 + pick.length * 46), 96, 96];
+  const notesH = lines.length ? lines.reduce((s, l) => s + 34 + l.w.length * 46, 0) : 90;
+  const H = Math.max(1754, 900 + rowsH.reduce((a, b) => a + b, 0) + notesH + 360);
+
+  cv.width = W;
+  cv.height = H;
+  const c = cv.getContext("2d");
+  const box = (bx, by, w, h, fill, stroke) => {
+    c.beginPath();
+    if (c.roundRect) c.roundRect(bx, by, w, h, 18);
+    else c.rect(bx, by, w, h);
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.stroke(); }
+  };
+
+  c.fillStyle = "#fff";
+  c.fillRect(0, 0, W, H);
+  blueTab(c, 60, 230);
+  txt(c, "משה וויצמן", R, 105, 68, 800);
+  txt(c, "מורה לנהיגה פרטי מסחרי", R, 155, 32, 700);
+  txt(c, "050-6273227", R, 200, 30, 400, GRAY, "right", "ltr");
+  sign(c, 130, 60, 125);
+
+  c.fillStyle = "#2b66c4";
+  c.fillRect(m, 250, IW, 6);
+  txt(c, "דוח שיעור נהיגה", R, 340, 62, 800, "#1d2a44");
+  txt(c, "הופק: " + fmt(iso(new Date())), m, 340, 28, 400, GRAY, "left");
+
+  box(m, 380, IW, 150, "#eaf1fd", "#2b66c4");
+  txt(c, "שם התלמיד/ה", R - 35, 428, 28, 500);
+  txt(c, full(x), R - 35, 498, 58, 800, "#111");
+  txt(c, "שיעור מס׳", m + 130, 428, 28, 500, GRAY, "center");
+  txt(c, String(lessonNo(x)), m + 130, 502, 62, 800, "#2b66c4", "center");
+
+  const tw = (IW - 40) / 3;
+  [["תאריך השיעור", fmt(x.date)], ["שעת התחלה", x.time || "—"], ["משך השיעור", x.duration || "—"]].forEach(([k, v], i) => {
+    const bx = R - tw - i * (tw + 20);
+    box(bx, 555, tw, 150, "#fff", "#2b66c4");
+    txt(c, k, bx + tw / 2, 603, 28, 500, GRAY, "center");
+    txt(c, v, bx + tw / 2, 672, 48, 800, "#111", "center");
+  });
+
+  let y = 740;
+  const head = (a, b) => {
+    c.fillStyle = "#1d2a44";
+    c.fillRect(m, y, IW, 62);
+    txt(c, a, R - 30, y + 42, 30, 700, "#fff");
+    if (b) txt(c, b, R - 400, y + 42, 30, 700, "#fff");
+    y += 62;
+  };
+
+  const paid = x.paid === "yes" ? ["שולם", "#e3f5e9", "#14713f"]
+    : x.paid === "no" ? ["לתשלום", "#fde8e6", "#b3261e"]
+    : null;
+
+  head("פרט", "תוצאה");
+  [["איסוף מנק׳", pick], ["קבלת תשלום", [payText(x)]], ["חתימת המורה", [x.sign]]].forEach(([k, v], i) => {
+    const h = rowsH[i];
+    if (i % 2) { c.fillStyle = "#f6f8fc"; c.fillRect(m, y, IW, h); }
+    c.fillStyle = "#d9e1ee";
+    c.fillRect(m, y + h - 2, IW, 2);
+    txt(c, k, R - 30, y + 60, 32, 700, "#232d40");
+    v.forEach((l, j) => txt(c, l, R - 400, y + 60 + j * 46, 36, 800, i === 1 && paid ? paid[2] : "#111"));
+    if (i === 1 && paid) {
+      box(m + 20, y + 18, 190, 60, paid[1], paid[2]);
+      txt(c, paid[0], m + 115, y + 59, 32, 800, paid[2], "center");
+    }
+    y += h;
+  });
+
+  y += 50;
+  head("הערות המורה");
+  if (!lines.length) {
+    txt(c, "לא נרשמו הערות.", R - 30, y + 58, 34, 400);
+    y += 90;
+  }
+  lines.forEach(l => {
+    const h = 34 + l.w.length * 46;
+    c.fillStyle = "#2b66c4";
+    c.beginPath();
+    c.arc(R - 52, y + 42, 26, 0, Math.PI * 2);
+    c.fill();
+    txt(c, l.n, R - 52, y + 53, 30, 800, "#fff", "center");
+    l.w.forEach((t, j) => txt(c, t, R - 105, y + 54 + j * 46, 34, 500, "#111"));
+    c.fillStyle = "#d9e1ee";
+    c.fillRect(m, y + h - 2, IW, 2);
+    y += h;
+  });
+
+  car(c, m, H - 245, 470);
+  txt(c, "למידה, רגישות, שיפור -", R, H - 135, 32, 500);
+  txt(c, "המפתח לנהיגה בטוחה", R, H - 90, 32, 500);
+  c.fillStyle = "#2b66c4";
+  c.fillRect(0, H - 26, W, 26);
+  return cv;
+}
+
+const toBlob = (cv, type) => new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error("blob")), type, 0.94));
+
+async function toPdf(cv) {
+  const jpg = new Uint8Array(await (await toBlob(cv, "image/jpeg")).arrayBuffer());
+  const enc = new TextEncoder(), parts = [], off = [];
+  let len = 0;
+  const put = v => { const b = typeof v === "string" ? enc.encode(v) : v; parts.push(b); len += b.length; };
+  const obj = (n, body, stream) => {
+    off[n] = len;
+    put(`${n} 0 obj\n${body}\n`);
+    if (stream) { put("stream\n"); put(stream); put("\nendstream\n"); }
+    put("endobj\n");
+  };
+  const w = 595, h = +(595 * cv.height / cv.width).toFixed(2);
+  const ops = `q ${w} 0 0 ${h} 0 0 cm /I Do Q`;
+  put("%PDF-1.4\n");
+  obj(1, "<</Type/Catalog/Pages 2 0 R>>");
+  obj(2, "<</Type/Pages/Kids[3 0 R]/Count 1>>");
+  obj(3, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`);
+  obj(4, `<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>`, jpg);
+  obj(5, `<</Length ${ops.length}>>`, ops);
+  const xref = len;
+  put("xref\n0 6\n0000000000 65535 f \n" + [1, 2, 3, 4, 5].map(n => String(off[n]).padStart(10, "0") + " 00000 n \n").join("") + `trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: "application/pdf" });
+}
+
+/* ---------- Contacts & WhatsApp ---------- */
+const WAICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a9 9 0 01-13.4 7.9L3 21l1.6-4.5A9 9 0 1121 11.5z"/><path d="M8 10h8M8 14h5"/></svg>`;
+
+function intl(v) {
+  let d = String(v || "").replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith("9720")) d = "972" + d.slice(4);
+  else if (d.startsWith("0")) d = "972" + d.slice(1);
+  else if (d.length === 9 && d[0] === "5") d = "972" + d;
+  return d.length >= 10 && d.length <= 15 ? d : "";
+}
+
+function setContact(first, last, phone, oldKey) {
+  const c = { first: first.trim(), last: last.trim(), phone: phone.trim() };
+  const k = key(c);
+  if (oldKey && oldKey !== k) delete contacts[oldKey];
+  if (k) contacts[k] = c;
+  saveContacts();
+}
+
+function deleteContact(k) {
+  delete contacts[k];
+  saveContacts();
+}
+
+function splitName(raw) {
+  const clean = String(raw || "").replace(/\s+/g, " ").trim();
+  const [first = "", ...rest] = clean.split(" ");
+  return { first, last: rest.join(" ") };
+}
+
+async function pickDeviceContacts(multiple = false) {
+  if (!("contacts" in navigator) || typeof navigator.contacts?.select !== "function") {
+    say("הדפדפן או המכשיר אינם תומכים בגישה ישירה לאנשי הקשר. ניתן להוסיף ידנית או להעלות קובץ VCF/CSV.");
+    return null;
+  }
+  try {
+    const list = await navigator.contacts.select(["name", "tel"], { multiple });
+    if (!list || !list.length) return null;
+    return list.map(item => {
+      const rawName = Array.isArray(item.name) ? item.name[0] : item.name;
+      const n = splitName(rawName);
+      const phone = String((Array.isArray(item.tel) ? item.tel[0] : item.tel) || "").trim();
+      return { first: n.first, last: n.last, phone };
+    });
+  } catch (e) {
+    say("הגישה לאנשי הקשר בוטלה או לא הצליחה.");
+    return null;
+  }
+}
+
+function editContactDialog(oldKey) {
+  const existing = oldKey ? contacts[oldKey] : null;
+  const d = $("#dlg");
+  d.className = "doc";
+  d.innerHTML = `<h2 style="margin:0 0 10px">${existing ? "עריכת תלמיד/ה וטלפון" : "הוספת תלמיד/ה חדש/ה"}</h2>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <label class="f">שם פרטי<input id="c-first" type="text" value="${esc(existing?.first || "")}" placeholder="שם פרטי"></label>
+      <label class="f">שם משפחה<input id="c-last" type="text" value="${esc(existing?.last || "")}" placeholder="שם משפחה"></label>
+      <label class="f">מספר טלפון<input id="c-phone" type="tel" value="${esc(existing?.phone || "")}" placeholder="050-0000000" style="direction:ltr;text-align:right"></label>
+      <div class="mut" id="c-msg" role="status"></div>
+      <button type="button" class="pri" id="c-save" style="padding:12px">💾 שמור איש קשר</button>
+      <button type="button" id="c-cancel">ביטול</button>
+    </div>`;
+  d.showModal();
+  $("#c-cancel").onclick = () => d.close();
+  $("#c-save").onclick = () => {
+    const first = $("#c-first").value.trim();
+    const last = $("#c-last").value.trim();
+    const phone = $("#c-phone").value.trim();
+    if (!first) { $("#c-msg").textContent = "יש להזין שם פרטי."; return; }
+    if (phone && !intl(phone)) { $("#c-msg").textContent = "מספר הטלפון לא תקין."; return; }
+    setContact(first, last, phone, oldKey);
+    d.close();
+    render();
+    say(existing ? "פרטי התלמיד/ה עודכנו ✓" : "התלמיד/ה נוסף/ה לרשימה ✓");
+  };
+}
+
+function parseList(text) {
+  const out = [];
+  const add = (name, phone) => {
+    name = name.replace(/\s+/g, " ").trim();
+    if (!name || !intl(phone)) return false;
+    const [first, ...rest] = name.split(" ");
+    out.push({ first, last: rest.join(" "), phone: phone.trim() });
+    return true;
+  };
+  let bad = 0;
+  if (/BEGIN:VCARD/i.test(text)) {
+    for (const card of text.split(/END:VCARD/i)) {
+      const n = card.match(/^FN[^:\n]*:(.+)$/mi);
+      const t = card.match(/^(?:item\d+\.)?TEL[^:\n]*:(.+)$/mi);
+      if (n || t) { if (!(n && t && add(n[1], t[1]))) bad++; }
+    }
+  } else {
+    for (const line of text.split(/\r?\n/)) {
+      if (!line.trim()) continue;
+      const m = line.match(/\+?\d[\d\- ()]{7,}\d/);
+      if (!m) { if (!/שם|name|טלפון|phone/i.test(line)) bad++; continue; }
+      if (!add(line.replace(m[0], " ").replace(/[,;\t"|:–]|\s-\s/g, " "), m[0])) bad++;
+    }
+  }
+  return { out, bad };
+}
+
+async function importList(file) {
+  if (!/\.(csv|txt|vcf)$/i.test(file.name)) return say("אפשר להעלות קובץ CSV, TXT או אנשי קשר (VCF).");
+  const buf = await file.arrayBuffer();
+  let text = new TextDecoder().decode(buf);
+  if (text.includes("\ufffd")) text = new TextDecoder("windows-1255").decode(buf);
+  const { out, bad } = parseList(text);
+  if (!out.length) return say("לא נמצאו בקובץ שורות עם שם וטלפון.");
+  for (const c of out) setContact(c.first, c.last, c.phone);
+  render();
+  say(`נקלטו ${out.length} תלמידים עם טלפון.${bad ? ` ${bad} שורות לא זוהו.` : ""}`);
+}
+
+function sendReport(x) {
+  const d = $("#dlg");
+  const c = contacts[key(x)];
+  d.className = "doc";
+  d.innerHTML = `<h2 style="margin:0">שליחת דוח שיעור</h2>
+    <p>אל: <b>${esc(full(x))}</b><br>שיעור מ-<b>${fmt(x.date)}</b></p>
+    <div style="display:flex;align-items:flex-end;gap:8px;margin-bottom:8px">
+      <label class="f" style="flex:1">מספר טלפון<input id="sphone" type="tel" value="${esc(c?.phone || "")}" placeholder="050-0000000" style="direction:ltr;text-align:right"></label>
+      <button type="button" class="pick-contact" id="s-pick" style="margin-bottom:2px">📇 אנשי קשר</button>
+    </div>
+    <div class="mut" id="smsg" role="status" style="margin-bottom:10px">${c ? "המספר מרשימת התלמידים." : "אין מספר ברשימה. הקלידו או בחרו מאנשי הקשר."}</div>
+    <button type="button" class="wa" id="step1">${WAICON} שלח לתלמיד/ה</button>
+    <button type="button" id="shut" style="margin-top:8px;width:100%">ביטול</button>`;
+  d.showModal();
+  $("#shut").onclick = () => d.close();
+  $("#s-pick").onclick = async () => {
+    const picked = await pickDeviceContacts(false);
+    if (picked && picked[0]?.phone) {
+      $("#sphone").value = picked[0].phone;
+      $("#smsg").textContent = "המספר מולא מאנשי הקשר בטלפון.";
+    }
+  };
+  $("#step1").onclick = () => {
+    const phone = $("#sphone").value.trim();
+    if (!intl(phone)) { $("#smsg").textContent = "המספר לא תקין. בדקו ונסו שוב."; return; }
+    if (!x.demo && phone !== c?.phone) setContact(x.first, x.last, phone);
+    d.innerHTML = `<h2 style="margin:0">אישור שליחה</h2>
+      <p>לשלוח את הדוח של <b>${esc(full(x))}</b><br>מתאריך <b>${fmt(x.date)}</b><br>למספר <b dir="ltr">${esc(phone)}</b>?</p>
+      <button type="button" class="wa" id="step2">${WAICON} כן, אני מאשר לשלוח</button>
+      <button type="button" id="shut" style="margin-top:8px;width:100%">לא, חזור</button>`;
+    $("#shut").onclick = () => sendReport(x);
+    $("#step2").onclick = () => shareStep(x, phone);
+  };
+}
+
+async function shareStep(x, phone) {
+  await loadFonts();
+  const d = $("#dlg");
+  const cv = drawDoc(x);
+  const link = "https://wa.me/" + intl(phone) + "?text=" + encodeURIComponent(`היי ${x.first}, זה דוח השיעור שלך.\n\n${asText(x)}`);
+  d.innerHTML = `<h2 style="margin:0">עוד שני צעדים</h2>
+    <p><b>1.</b> שמרו את תמונת הדוח בטלפון.</p>
+    <button type="button" class="pri" id="png" style="width:100%">🖼 שמור תמונה</button>
+    <div class="mut" id="smsg" role="status" style="margin-top:6px"></div>
+    <p><b>2.</b> פתחו את הצ׳אט, צרפו את התמונה ולחצו שליחה.</p>
+    <a class="wa" href="${esc(link)}" target="_blank" rel="noopener">${WAICON} פתח צ׳אט עם ${esc(x.first)}</a>
+    <img alt="דוח שיעור" src="${cv.toDataURL("image/png")}">
+    <button type="button" id="shut" style="width:100%">סגור</button>`;
+  d.scrollTop = 0;
+  $("#shut").onclick = () => d.close();
+  $("#png").onclick = async () => {
+    const m = $("#smsg");
+    m.textContent = "מכין תמונה…";
+    try {
+      const name = ("דוח שיעור " + full(x) + " " + x.date).replace(/[^\p{L}\p{N} _.-]/gu, "") + ".png";
+      triggerDownload(name, await toBlob(cv, "image/png"), "image/png");
+      m.textContent = "התמונה ירדה למכשיר ✓";
+    } catch (e) {
+      m.textContent = "השמירה לא הצליחה. לחצו לחיצה ארוכה על התמונה.";
+    }
+  };
+}
+
+function exportCsv() {
+  const cell = v => {
+    v = String(v ?? "");
+    if (/^[=+\-@]/.test(v)) v = "'" + v;
+    return '"' + v.replace(/"/g, '""') + '"';
+  };
+  const head = ["שם פרטי", "שם משפחה", "תאריך", "שעה", "משך", "איסוף", "תשלום", "הערות", "חתימה"];
+  const lines = Object.values(items)
+    .filter(x => !x.demo)
+    .sort((a, b) => when(a).localeCompare(when(b)))
+    .map(x => [x.first, x.last, fmt(x.date), x.time, x.duration, x.pickup, payText(x), numbered(x.notes), x.sign]);
+  if (!lines.length) return say("אין עדיין סיכומים אמיתיים לגיבוי.");
+  triggerDownload("גיבוי סיכומים " + iso(new Date()) + ".csv", "\ufeff" + [head, ...lines].map(r => r.map(cell).join(",")).join("\r\n"), "text/csv;charset=utf-8");
+  say("קובץ הגיבוי (Excel CSV) ירד למכשיר ✓");
+}
+
+async function openDoc(x) {
+  await loadFonts();
+  const cv = drawDoc(x);
+  const d = $("#dlg");
+  d.className = "doc";
+  d.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px">
+      <button type="button" class="pri" id="png">🖼 שמור כתמונה</button>
+      <button type="button" id="pdf">📄 שמור כ-PDF</button>
+      <div class="mut" id="dmsg" role="status"></div>
+    </div>
+    <img alt="אישור סיכום שיעור של ${esc(full(x))}" src="${cv.toDataURL("image/png")}">
+    <button type="button" id="shut" style="width:100%">סגור</button>`;
+  d.showModal();
+  d.scrollTop = 0;
+  const name = ("סיכום שיעור " + full(x) + " " + x.date).replace(/[^\p{L}\p{N} _.-]/gu, "");
+  const save = async (ext, make, mime) => {
+    const m = $("#dmsg");
+    m.textContent = "מכין קובץ…";
+    try {
+      triggerDownload(name + "." + ext, await make(), mime);
+      m.textContent = ext === "png" ? "התמונה ירדה למכשיר ✓" : "קובץ ה-PDF ירד למכשיר ✓";
+    } catch (e) {
+      m.textContent = "השמירה לא הצליחה. אפשר ללחוץ לחיצה ארוכה על התמונה.";
+    }
+  };
+  $("#shut").onclick = () => d.close();
+  $("#png").onclick = () => save("png", () => toBlob(cv, "image/png"), "image/png");
+  $("#pdf").onclick = () => save("pdf", () => toPdf(cv), "application/pdf");
+}
+
+const loadFonts = () => Promise.race([
+  Promise.all([400, 500, 700, 800].map(w => document.fonts.load(`${w} 40px Heebo`, "אב"))),
+  new Promise(r => setTimeout(r, 1500))
+]).catch(() => {});
+
+/* ---------- Views ---------- */
+function formView() {
+  const f = form;
+  const inp = (k, type, label, extra = "") => `<input id="f-${k}" data-f="${k}" type="${type}" aria-label="${label}" value="${esc(f[k])}" ${extra}>`;
+  const pick = (k, v, t) => `<button type="button" class="pick" data-act="pick" data-k="${k}" data-v="${v}" aria-pressed="${f[k] === v}">${t}</button>`;
+  const uniq = k => [...new Set([...Object.values(items), ...Object.values(contacts)].map(x => x[k]).filter(Boolean))].map(v => `<option value="${esc(v)}">`).join("");
+  const line = (k, v) => `<div class="ln"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  const g = byStudent(Object.values(items));
+  const recent = Object.values(g).sort((a, b) => when(b[0]).localeCompare(when(a[0]))).slice(0, 8);
+  const noteRows = Math.max(20, (f.notes || "").split("\n").length);
+  const noteLines = (f.notes || "").split("\n");
+
+  return `${!f.id && recent.length ? `<div class="mut">תלמידים אחרונים, לחיצה ממלאת את הפרטים</div><div class="quick">${recent.map(a => `<button type="button" data-act="fillstu" data-id="${esc(a[0].id)}" class="pick" aria-pressed="${key(f) === key(a[0])}">${esc(full(a[0]))}</button>`).join("")}</div>` : ""}
+    <div class="sheet">
+      <h1 class="hd">${f.id ? "עריכת סיכום" : "סיכום שיעור"}</h1>
+      ${line("שם התלמיד", inp("first", "text", "שם פרטי", 'placeholder="שם פרטי" list="dl-first" autocomplete="off"') + inp("last", "text", "שם משפחה", 'placeholder="שם משפחה" list="dl-last" autocomplete="off"') + `<button type="button" class="pick-contact" data-act="pickcontact">📇 בחר מאנשי הקשר</button>`)}
+      ${line("תאריך השיעור", inp("date", "date", "תאריך השיעור"))}
+      ${line("שעת התחלה", inp("time", "time", "שעת התחלה") + `<button type="button" class="pick" data-act="now">עכשיו</button>`)}
+      ${line("משך השיעור", DURATIONS.map(v => pick("duration", v, v)).join("") + `<button type="button" class="pick" data-act="durationOther" aria-pressed="${isDurationOther()}">אחר</button>` + (isDurationOther() ? inp("duration", "text", "משך השיעור", 'placeholder="כתבו משך שיעור"') : ""))}
+      ${line("איסוף מנק׳", PLACES.map(v => pick("pickup", v, v)).join("") + `<button type="button" class="pick" data-act="other" aria-pressed="${isOther()}">אחר</button>` + (isOther() ? inp("pickup", "text", "נקודת איסוף", 'placeholder="כתבו נקודת איסוף"') : ""))}
+      ${line("קבלת תשלום", pick("paid", "yes", "התקבל") + pick("paid", "no", "לא") + inp("amount", "number", "סכום", 'inputmode="numeric" placeholder="סכום ₪"'))}
+      <div class="nt"><b>הערות</b><div class="nums">${Array.from({ length: noteRows }, (_, i) => `<div class="num"><span>${i + 1}.</span><input id="n-${i}" data-n="${i}" aria-label="הערה ${i + 1}" enterkeyhint="next" value="${esc(noteLines[i] || "")}"></div>`).join("")}</div></div>
+      <div class="sg"><b>חתימת המורה:</b>${inp("sign", "text", "חתימת המורה")}</div>
+    </div>
+    <datalist id="dl-first">${uniq("first")}</datalist>
+    <datalist id="dl-last">${uniq("last")}</datalist>
+    <button type="button" class="pri save" data-act="save">💾 שמור</button>
+    <button type="button" class="clr" data-act="clear">${f.id ? "בטל עריכה" : "נקה טופס"}</button>`;
+}
+
+function results() {
+  const words = norm(q.text).split(/\s+/).filter(Boolean);
+  const l = Object.values(items).filter(x => {
+    const dStr = x.date || "";
+    const hay = norm(full(x) + " " + fmt(dStr) + " " + Number(dStr.slice(8)) + "/" + Number(dStr.slice(5, 7)));
+    return words.every(w => hay.includes(w))
+      && norm(x.first).includes(norm(q.first))
+      && norm(x.last).includes(norm(q.last))
+      && (!q.date || x.date === q.date)
+      && (!onlyDue || x.paid === "no");
+  });
+  if (!l.length && !onlyDue) {
+    return Object.keys(items).length
+      ? `<div class="box">לא נמצאו סיכומים. נסו חלק מהשם או תאריך אחר.</div>`
+      : `<div class="box"><b>המאגר עוד ריק</b><span class="mut">כל סיכום שתשמרו יופיע כאן.</span><button type="button" data-act="demo">מלא תלמידים לדוגמה</button></div>`;
+  }
+  if (!l.length) return `<div class="box">אין שיעורים שמסומנים כלא שולמו. 👍</div>`;
+
+  const g = byStudent(l);
+  const all = byStudent(Object.values(items));
+  const demoExists = Object.values(items).some(x => x.demo);
+  const single = Object.keys(g).length === 1;
+  const badge = x => x.paid === "no" ? `<span class="due">לא שולם</span>` : "";
+
+  const lesson = x => `<details data-id="${esc(x.id)}" ${x.id === openId ? "open" : ""}>
+      <summary><span><b>${fmt(x.date)}</b> <span class="mut">${esc(x.time)} · שיעור ${lessonNo(x)}</span></span>${badge(x)}</summary>
+      ${view(x)}
+      <div class="acts">
+        <button type="button" class="wa" data-act="send" data-id="${esc(x.id)}">${WAICON} שלח לתלמיד/ה</button>
+        <button type="button" class="pri" style="flex:1 1 100%;padding:11px" data-act="doc" data-id="${esc(x.id)}">שמור כתמונה / PDF</button>
+        ${x.paid !== "yes" ? `<button type="button" data-act="paid" data-id="${esc(x.id)}">✓ התשלום התקבל</button>` : ""}
+        <button type="button" data-act="edit" data-id="${esc(x.id)}">ערוך</button>
+        <button type="button" data-act="copy" data-id="${esc(x.id)}">העתק</button>
+        <button type="button" class="bad" data-act="del" data-id="${esc(x.id)}">מחק</button>
+      </div>
+    </details>`;
+
+  return Object.entries(g).sort((a, b) => full(a[1][0]).localeCompare(full(b[1][0]), "he")).map(([k, a]) => {
+    const due = all[k].filter(x => x.paid === "no").length;
+    const x = a[0];
+    return `<details class="stu" data-k="${esc(k)}" ${single || openStu.has(k) || a.some(y => y.id === openId) ? "open" : ""}>
+      <summary>
+        <span class="av">${esc((x.first[0] || "") + (x.last[0] || ""))}</span>
+        <span class="who"><b>${esc(full(x))}</b><span class="mut">${all[k].length} שיעורים · אחרון ${fmt(all[k][0].date)}</span></span>
+        ${due ? `<span class="due">${due} לא שולמו</span>` : ""}
+      </summary>
+      <div class="in">${a.map(lesson).join("")}</div>
+    </details>`;
+  }).join("") + (demoExists ? `<button type="button" data-act="rmdemo">מחק את הדוגמאות</button>` : "");
+}
+
+function searchView() {
+  const inp = (k, label, type = "text") => `<label class="f">${label}<input id="q-${k}" data-q="${k}" type="${type}" value="${esc(q[k])}"></label>`;
+  const v = Object.values(items);
+  const month = iso(new Date()).slice(0, 7);
+  const stat = (n, t) => `<div class="stat"><b>${n}</b><span>${t}</span></div>`;
+  const contactList = Object.entries(contacts)
+    .sort((a, b) => full(a[1]).localeCompare(full(b[1]), "he"))
+    .map(([k, c]) => `<div class="crow">
+      <div style="min-width:0"><b>${esc(full(c))}</b><div class="mut" dir="ltr" style="text-align:right">${esc(c.phone || "ללא מספר")}</div></div>
+      <div class="crow-acts">
+        <button type="button" data-act="cedit" data-ck="${esc(k)}">ערוך</button>
+        <button type="button" class="bad" data-act="cdel" data-ck="${esc(k)}">מחק</button>
+      </div>
+    </div>`).join("");
+
+  return `<div class="stats">${stat(Object.keys(byStudent(v)).length, "תלמידים")}${stat(v.filter(x => (x.date || "").startsWith(month)).length, "שיעורים החודש")}${stat(v.filter(x => x.paid === "no").length, "לא שולמו")}</div>
+    <div class="box" style="margin-top:12px">
+      <input id="q-text" data-q="text" type="search" aria-label="חיפוש חופשי" placeholder="🔍 שם, משפחה, תאריך או יחד" value="${esc(q.text)}">
+      <div class="two">${inp("first", "שם פרטי")}${inp("last", "שם משפחה")}</div>
+      <div class="two">${inp("date", "תאריך", "date")}<button type="button" data-act="reset" style="align-self:end">נקה חיפוש</button></div>
+      <button type="button" class="toggle" data-act="due" aria-pressed="${onlyDue}">הצג רק שלא שולמו</button>
+    </div>
+    <details data-list style="margin-top:12px">
+      <summary><b>רשימת תלמידים וטלפונים</b><span class="mut">${Object.keys(contacts).length}</span></summary>
+      <div class="in">
+        <div class="dir-form">
+          <b>הוספת תלמיד/ה חדש/ה</b>
+          <div class="two">
+            <input id="add-first" type="text" placeholder="שם פרטי">
+            <input id="add-last" type="text" placeholder="שם משפחה">
+          </div>
+          <input id="add-phone" type="tel" placeholder="טלפון (050-0000000)" style="direction:ltr;text-align:right">
+          <button type="button" class="pri" style="padding:10px;font-size:.95rem" data-act="caddinline">➕ שמור לרשימה</button>
+        </div>
+        <button type="button" class="pick-contact" style="padding:10px;width:100%" data-act="cimportphone">📇 ייבא מאנשי הקשר בטלפון</button>
+        <label class="file">העלאת רשימה (CSV, TXT או VCF)<input id="list" type="file" accept=".csv,.txt,.vcf,text/csv,text/plain,text/vcard" hidden></label>
+        <span class="mut">בכל שורה שם וטלפון, למשל: דנה רון, 050-1234567</span>
+        ${contactList || `<div class="mut" style="text-align:center;padding:8px">אין עדיין תלמידים ברשימת הטלפונים.</div>`}
+      </div>
+    </details>
+    <div id="res" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">${results()}</div>
+    ${v.some(x => !x.demo) ? `<button type="button" class="clr" data-act="csv">⬇ גיבוי כל הסיכומים (Excel)</button>` : ""}`;
+}
+
+function render(animate) {
+  $("#tabs").innerHTML = [["new", "סיכום שיעור"], ["db", "מאגר תלמידים"]].map(([k, t]) => `<button type="button" data-act="tab" data-t="${k}" ${tab === k ? 'aria-current="page"' : ""}>${t}</button>`).join("");
+  const m = $("#main");
+  m.innerHTML = tab === "new" ? formView() : searchView();
+  if (animate) {
+    m.classList.remove("enter");
+    void m.offsetWidth;
+    m.classList.add("enter");
+    scrollTo(0, 0);
+  }
+}
+
+const say = t => { $("#msg").innerHTML = t ? `<div class="msg">${esc(t)}</div>` : ""; };
+
+function save() {
+  if (!form.first.trim()) {
+    say("כתבו את שם התלמיד כדי לשמור.");
+    $("#f-first")?.focus();
+    scrollTo(0, 0);
+    return;
+  }
+  const { other, durationOther, ...data } = form;
+  const x = {
+    ...data,
+    id: form.id || uid(),
+    first: form.first.trim(),
+    last: form.last.trim(),
+    date: form.date || iso(new Date()),
+    notes: numbered(form.notes)
+  };
+  items[x.id] = x;
+  saveItems();
+  write("pn-sign", x.sign);
+  form = blank();
+  tab = "db";
+  onlyDue = false;
+  q = { text: "", first: x.first, last: x.last, date: "" };
+  openId = x.id;
+  render(true);
+  say("נשמר במאגר ✓");
+}
+
+function demo() {
+  const people = [["אביב", "כהן"], ["מאיה", "לוי"], ["יוסף", "חדאד"], ["נועה", "כהן"], ["איתי", "מזרחי"], ["לינא", "נסאר"]];
+  const places = [...PLACES, "מהבית"];
+  const notes = ["שיפור יפה בחניה. להמשיך לתרגל רוורס.", "כיכרות טובות, לשים לב לאיתות ביציאה.", "נסיעה רגועה. לבדוק שטח מת לפני החלפת נתיב.", "תרגול זינוק בעלייה."];
+  people.forEach(([first, last], i) => {
+    for (let j = 0; j < 2; j++) {
+      const d = new Date();
+      d.setDate(d.getDate() - (j * 7 + i % 5));
+      const pState = (i + j) % 4 === 0 ? "no" : "yes";
+      const x = {
+        id: uid(),
+        demo: true,
+        first,
+        last,
+        date: iso(d),
+        time: String(8 + (i + j) % 10).padStart(2, "0") + ":00",
+        duration: j ? "כפול" : "רגיל",
+        pickup: places[(i + j) % 4],
+        paid: pState,
+        amount: j ? "400" : "200",
+        notes: "1. " + notes[(i + j) % 4],
+        sign: form.sign || "משה"
+      };
+      items[x.id] = x;
+    }
+  });
+  saveItems();
+  render();
+  say("נוספו תלמידים מומצאים לדוגמה.");
+}
+
+function remove(ids) {
+  for (const id of ids) delete items[id];
+  saveItems();
+  render();
+}
+
+function confirmBox(text, fn) {
+  const d = $("#dlg");
+  d.className = "";
+  d.innerHTML = `<p>${esc(text)}</p><div style="display:flex;gap:8px"><button type="button" class="bad" id="yes" style="flex:1">מחק</button><button type="button" id="no" style="flex:1">ביטול</button></div>`;
+  d.showModal();
+  $("#yes").onclick = () => { d.close(); fn(); };
+  $("#no").onclick = () => d.close();
+}
+
+function copyFallback(text) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+/* ---------- Events ---------- */
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const a = b.dataset.act;
+  const x = items[b.dataset.id];
+  say("");
+
+  if (a === "tab") {
+    tab = b.dataset.t;
+    openId = "";
+    if (tab === "db") { q = { text: "", first: "", last: "", date: "" }; onlyDue = false; }
+    render(true);
+  } else if (a === "pick") {
+    const k = b.dataset.k, v = b.dataset.v;
+    form[k] = (k === "paid" || k === "pickup" || k === "duration") && form[k] === v ? "" : v;
+    if (k === "pickup") form.other = false;
+    if (k === "duration") form.durationOther = false;
+    render();
+  } else if (a === "other") {
+    form.other = true;
+    if (PLACES.includes(form.pickup)) form.pickup = "";
+    render();
+    $("#f-pickup")?.focus();
+  } else if (a === "durationOther") {
+    form.durationOther = true;
+    if (DURATIONS.includes(form.duration)) form.duration = "";
+    render();
+    $("#f-duration")?.focus();
+  } else if (a === "save") {
+    save();
+  } else if (a === "clear") {
+    const go = () => { form = blank(); render(); };
+    (form.first || form.notes.trim()) ? confirmBox("לנקות את מה שמילאתם?", go) : go();
+  } else if (a === "doc" && x) {
+    openDoc(x);
+  } else if (a === "send" && x) {
+    sendReport(x);
+  } else if (a === "fillstu" && x) {
+    form.first = x.first;
+    form.last = x.last;
+    const stuLessons = byStudent(Object.values(items))[key(x)];
+    if (stuLessons && stuLessons[0]) form.pickup = stuLessons[0].pickup || "";
+    form.other = false;
+    render();
+  } else if (a === "now") {
+    const d = new Date();
+    form.time = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    render();
+  } else if (a === "due") {
+    onlyDue = !onlyDue;
+    openId = "";
+    render();
+  } else if (a === "csv") {
+    exportCsv();
+  } else if (a === "pickcontact") {
+    const picked = await pickDeviceContacts(false);
+    if (picked && picked[0]) {
+      const p = picked[0];
+      form.first = p.first;
+      form.last = p.last;
+      if (p.first && p.phone) setContact(p.first, p.last, p.phone);
+      render();
+      say(`נבחר/ה ${full(p)}${p.phone ? " והטלפון נשמר במאגר" : ""} ✓`);
+    }
+  } else if (a === "caddinline") {
+    const first = $("#add-first")?.value.trim() || "";
+    const last = $("#add-last")?.value.trim() || "";
+    const phone = $("#add-phone")?.value.trim() || "";
+    if (!first) return say("יש להזין שם פרטי להוספת תלמיד/ה.");
+    if (phone && !intl(phone)) return say("מספר הטלפון לא תקין.");
+    setContact(first, last, phone);
+    render();
+    say("התלמיד/ה נוסף/ה לרשימה ✓");
+  } else if (a === "cedit") {
+    editContactDialog(b.dataset.ck);
+  } else if (a === "cdel") {
+    const k = b.dataset.ck;
+    const c = contacts[k];
+    if (c) confirmBox(`למחוק את ${full(c)} מרשימת התלמידים והטלפונים?`, () => { deleteContact(k); render(); say("איש הקשר נמחק."); });
+  } else if (a === "cimportphone") {
+    const picked = await pickDeviceContacts(true);
+    if (picked && picked.length) {
+      let count = 0;
+      for (const p of picked) {
+        if (p.first) { setContact(p.first, p.last, p.phone); count++; }
+      }
+      render();
+      say(`נוספו ${count} תלמידים מאנשי הקשר בטלפון ✓`);
+    }
+  } else if (a === "paid" && x) {
+    items[x.id] = { ...x, paid: "yes" };
+    openId = x.id;
+    saveItems();
+    render();
+    say("התשלום סומן כהתקבל ✓");
+  } else if (a === "edit" && x) {
+    form = {
+      ...blank(),
+      ...x,
+      durationOther: !!x.duration && !DURATIONS.includes(x.duration),
+      other: !!x.pickup && !PLACES.includes(x.pickup),
+      notes: (x.notes || "").split("\n").map(l => l.replace(/^\d{1,2}\.\s*/, "").trim()).filter(Boolean).join("\n")
+    };
+    tab = "new";
+    render(true);
+  } else if (a === "del" && x) {
+    confirmBox(`למחוק את הסיכום של ${full(x)} מ-${fmt(x.date)}?`, () => remove([x.id]));
+  } else if (a === "copy" && x) {
+    if (copyFallback(asText(x))) b.textContent = "הועתק ✓";
+    else say("ההעתקה לא הצליחה. אפשר לסמן את הטקסט ולהעתיק.");
+  } else if (a === "reset") {
+    q = { text: "", first: "", last: "", date: "" };
+    onlyDue = false;
+    render();
+  } else if (a === "demo") {
+    demo();
+  } else if (a === "rmdemo") {
+    confirmBox("למחוק את כל תלמידי הדוגמה?", () => remove(Object.values(items).filter(y => y.demo).map(y => y.id)));
+  }
+});
+
+document.addEventListener("keydown", e => {
+  const n = e.target.dataset?.n;
+  if (n === undefined || e.key !== "Enter") return;
+  e.preventDefault();
+  document.getElementById("n-" + (+n + 1))?.focus();
+});
+
+document.addEventListener("toggle", e => {
+  const k = e.target.dataset?.k;
+  if (k !== undefined && e.target.classList.contains("stu")) {
+    e.target.open ? openStu.add(k) : openStu.delete(k);
+  }
+}, true);
+
+document.addEventListener("change", e => {
+  if (e.target.id === "list" && e.target.files[0]) importList(e.target.files[0]);
+});
+
+document.addEventListener("input", e => {
+  const d = e.target.dataset;
+  if (d.f) {
+    form[d.f] = e.target.value;
+  }
+  if (d.n) {
+    const l = [...document.querySelectorAll("[data-n]")].map(i => i.value);
+    while (l.length && !l[l.length - 1]) l.pop();
+    form.notes = l.join("\n");
+  }
+  if (d.q) {
+    q[d.q] = e.target.value;
+    const res = $("#res");
+    if (res) res.innerHTML = results();
+  }
+});
+
+// Initialize immediately
+render();
+drawBrand();
+loadFonts().then(drawBrand);
+</script>
+</body>
+</html>
