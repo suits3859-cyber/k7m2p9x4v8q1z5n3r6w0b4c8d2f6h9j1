@@ -127,7 +127,7 @@ button:disabled{opacity:.5}
   min-width:0;
   overflow-wrap:anywhere;
 }
-input,select{
+input{
   font:inherit;
   color:var(--ink);
   border:2px solid var(--blue);
@@ -138,24 +138,10 @@ input,select{
   width:100%;
   transition:border-color .15s ease,background-color .15s ease;
 }
-input:focus,select:focus{
+input:focus{
   background:#fff;
   border-color:#1d4ed8;
   outline:0;
-}
-select.time-select{
-  flex:1 1 115px;
-  cursor:pointer;
-  font-weight:700;
-  font-variant-numeric:tabular-nums;
-  -webkit-appearance:none;
-  appearance:none;
-  background-color:#f6fbff;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232b66c4' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  background-repeat:no-repeat;
-  background-position:left 10px center;
-  padding-left:30px;
-  padding-right:10px;
 }
 .v input{flex:1 1 95px}
 .pick{
@@ -166,6 +152,7 @@ select.time-select{
   font-weight:700;
   background:#fff;
   color:var(--ink);
+  font-variant-numeric:tabular-nums;
 }
 .pick[aria-pressed=true]{
   background:var(--blue);
@@ -384,6 +371,12 @@ dialog.doc img{
   border:2px solid var(--blue);
   font-weight:700;
 }
+.backup-box{
+  margin-top:14px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
 .stats{
   display:grid;
   grid-template-columns:repeat(3,1fr);
@@ -499,6 +492,7 @@ dialog.doc img{
   <main id="main"></main>
   <canvas id="car" width="900" height="260" aria-hidden="true"></canvas>
 </div>
+<input id="json-restore" type="file" accept=".json,application/json" hidden>
 <dialog id="dlg"></dialog>
 <script>
 "use strict";
@@ -1092,7 +1086,7 @@ async function toPdf(cv) {
   return new Blob(parts, { type: "application/pdf" });
 }
 
-/* ---------- Contacts & WhatsApp ---------- */
+/* ---------- Contacts, Backup/Restore & WhatsApp ---------- */
 const WAICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a9 9 0 01-13.4 7.9L3 21l1.6-4.5A9 9 0 1121 11.5z"/><path d="M8 10h8M8 14h5"/></svg>`;
 
 function intl(v) {
@@ -1150,6 +1144,74 @@ function editContactDialog(oldKey) {
     render();
     say(existing ? "פרטי התלמיד/ה עודכנו ✓" : "התלמיד/ה נוסף/ה לרשימה ✓");
   };
+}
+
+function exportJsonBackup() {
+  const payload = {
+    app: "פנקס שיעורים",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    items,
+    contacts,
+    sign: read("pn-sign", form.sign || "משה")
+  };
+  const filename = "גיבוי מלא פנקס שיעורים " + iso(new Date()) + ".json";
+  triggerDownload(filename, JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+  say("קובץ הגיבוי המלא (JSON) ירד למכשיר ✓");
+}
+
+function restoreJsonBackup(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || ""));
+      if (!parsed || typeof parsed !== "object" || typeof parsed.items !== "object" || !parsed.items) {
+        say("קובץ הגיבוי אינו תקין.");
+        return;
+      }
+      const incomingItems = parsed.items || {};
+      const incomingContacts = (parsed.contacts && typeof parsed.contacts === "object") ? parsed.contacts : {};
+      const incomingSign = typeof parsed.sign === "string" && parsed.sign.trim() ? parsed.sign.trim() : "";
+
+      const d = $("#dlg");
+      d.className = "";
+      d.innerHTML = `<h2 style="margin:0 0 8px">שחזור מגיבוי (JSON)</h2>
+        <p class="mut" style="margin:0 0 12px">נמצאו <b>${Object.keys(incomingItems).length}</b> שיעורים ו-<b>${Object.keys(incomingContacts).length}</b> אנשי קשר בקובץ. כיצד לשחזר?</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button type="button" class="pri" id="rst-merge" style="padding:11px;font-size:.98rem">מזג עם הנתונים הקיימים (מומלץ)</button>
+          <button type="button" class="bad" id="rst-replace" style="padding:11px">החלף את כל הנתונים הקיימים</button>
+          <button type="button" id="rst-cancel">ביטול</button>
+        </div>`;
+      d.showModal();
+      $("#rst-cancel").onclick = () => d.close();
+      const applyRestore = mode => {
+        if (mode === "replace") {
+          items = { ...incomingItems };
+          contacts = { ...incomingContacts };
+        } else {
+          items = { ...items, ...incomingItems };
+          contacts = { ...contacts, ...incomingContacts };
+        }
+        saveItems();
+        saveContacts();
+        if (incomingSign) {
+          write("pn-sign", incomingSign);
+          form.sign = incomingSign;
+        }
+        openStu.clear();
+        openId = "";
+        d.close();
+        render();
+        say(mode === "replace" ? "המאגר הוחלף מהגיבוי ✓" : "הגיבוי מוזג בהצלחה למאגר ✓");
+      };
+      $("#rst-merge").onclick = () => applyRestore("merge");
+      $("#rst-replace").onclick = () => applyRestore("replace");
+    } catch (e) {
+      say("לא ניתן לקרוא את קובץ הגיבוי (JSON).");
+    }
+  };
+  reader.onerror = () => say("שגיאה בקריאת הקובץ.");
+  reader.readAsText(file, "utf-8");
 }
 
 function sendReport(x, toSelf = false) {
@@ -1394,7 +1456,13 @@ function searchView() {
       </div>
     </details>
     <div id="res" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">${results()}</div>
-    ${v.some(x => !x.demo) ? `<button type="button" class="clr" data-act="csv">⬇ גיבוי כל הסיכומים (Excel)</button>` : ""}`;
+    <div class="backup-box">
+      <div class="two">
+        <button type="button" data-act="json-backup">💾 גיבוי מלא (JSON)</button>
+        <button type="button" data-act="json-restore">♻️ שחזור מגיבוי (JSON)</button>
+      </div>
+      ${v.some(x => !x.demo) ? `<button type="button" class="clr" style="margin-top:0" data-act="csv">⬇ גיבוי כל הסיכומים (Excel)</button>` : ""}
+    </div>`;
 }
 
 const say = t => {
@@ -1561,6 +1629,14 @@ document.addEventListener("click", async e => {
     form[k] = (k === "paid" || k === "pickup" || k === "duration" || k === "time") && form[k] === v ? "" : v;
     if (k === "pickup") form.other = false;
     if (k === "duration") form.durationOther = false;
+    if (k === "time") {
+      const tInp = $("#f-time");
+      if (tInp) tInp.value = form.time;
+      document.querySelectorAll('.pick[data-k="time"]').forEach(btn => {
+        btn.setAttribute("aria-pressed", btn.dataset.v === form.time ? "true" : "false");
+      });
+      return;
+    }
     render();
   } else if (a === "other") {
     form.other = true;
@@ -1601,13 +1677,22 @@ document.addEventListener("click", async e => {
     const d = new Date();
     const nowTime = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
     form.time = nowTime;
-    render();
+    const tInp = $("#f-time");
+    if (tInp) tInp.value = nowTime;
+    document.querySelectorAll('.pick[data-k="time"]').forEach(btn => {
+      btn.setAttribute("aria-pressed", btn.dataset.v === nowTime ? "true" : "false");
+    });
   } else if (a === "due") {
     onlyDue = !onlyDue;
     openId = "";
     render();
   } else if (a === "csv") {
     exportCsv();
+  } else if (a === "json-backup") {
+    exportJsonBackup();
+  } else if (a === "json-restore") {
+    const inp = $("#json-restore");
+    if (inp) { inp.value = ""; inp.click(); }
   } else if (a === "caddinline") {
     const first = $("#add-first")?.value.trim() || "";
     const last = $("#add-last")?.value.trim() || "";
@@ -1681,13 +1766,8 @@ document.addEventListener("toggle", e => {
 }, true);
 
 document.addEventListener("change", e => {
-  if (e.target.id === "f-time-sel") {
-    const val = e.target.value;
-    if (val) {
-      form.time = val;
-      const tInp = $("#f-time");
-      if (tInp) tInp.value = val;
-    }
+  if (e.target.id === "json-restore" && e.target.files[0]) {
+    restoreJsonBackup(e.target.files[0]);
   }
 });
 
