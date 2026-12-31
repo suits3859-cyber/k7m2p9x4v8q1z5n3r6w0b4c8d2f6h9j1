@@ -482,6 +482,102 @@ dialog.doc img{
   border:2px solid var(--blue);
   border-radius:12px;
 }
+.stu-card{
+  background:#fff;
+  border:2px solid var(--blue);
+  border-radius:16px;
+  padding:12px 14px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  text-align:right;
+  box-shadow:0 6px 18px #23324d0f;
+  cursor:pointer;
+  transition:transform .12s ease,background-color .16s ease;
+}
+.stu-card:active{
+  transform:scale(.98);
+  background:var(--soft);
+}
+.stu-folder{
+  background:#fff;
+  border:2px solid var(--blue);
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:0 10px 28px #2b66c41f;
+  animation:in .18s ease;
+}
+.stu-folder-hd{
+  background:linear-gradient(90deg,#4f93e8,#2b62bd);
+  color:#fff;
+  padding:12px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.stu-folder-title{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  flex:1;
+}
+.stu-folder-title b{
+  display:block;
+  font-size:1.18rem;
+  font-weight:800;
+  line-height:1.25;
+}
+.stu-folder-title span{
+  display:block;
+  font-size:.86rem;
+  opacity:.95;
+}
+.close-x{
+  width:42px;
+  height:42px;
+  min-width:42px;
+  border-radius:50%;
+  border:2px solid #fff;
+  background:#ffffff24;
+  color:#fff;
+  font-size:1.35rem;
+  font-weight:800;
+  line-height:1;
+  padding:0;
+  display:grid;
+  place-items:center;
+  flex:none;
+}
+.close-x:active{
+  background:#ffffff48;
+  transform:scale(.94);
+}
+.stu-folder-stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  padding:12px 12px 0;
+}
+.stu-folder-stat{
+  background:var(--sky);
+  border:1.5px solid #c9d6ec;
+  border-radius:12px;
+  padding:8px 4px;
+  text-align:center;
+}
+.stu-folder-stat b{
+  display:block;
+  font-size:1.12rem;
+  color:var(--blue);
+  font-variant-numeric:tabular-nums;
+}
+.stu-folder-stat span{
+  font-size:.76rem;
+  color:var(--mut);
+}
 </style>
 </head>
 <body>
@@ -550,6 +646,7 @@ let noteCount = 20;
 let q = { text: "", first: "", last: "", date: "" };
 let openId = "";
 let onlyDue = false;
+let selectedStu = "";
 const openStu = new Set();
 
 function saveItems() { write("pn-items", items); }
@@ -1213,47 +1310,47 @@ function restoreJsonBackup(file) {
   reader.onerror = () => say("שגיאה בקריאת הקובץ.");
   reader.readAsText(file, "utf-8");
 }
+function shareWhatsAppText(x) {
+  const text = `דוח שיעור של ${full(x)} (${fmt(x.date)}).\n\n${asText(x)}`;
+  const link = "https://api.whatsapp.com/send?text=" + encodeURIComponent(text);
+  const opened = window.open(link, "_blank", "noopener");
+  if (!opened) location.href = link;
+}
 
-function sendReport(x, toSelf = false) {
+function sendReport(x) {
   const d = $("#dlg");
   const c = contacts[key(x)];
-  const prefill = toSelf ? "050-6273227" : (c?.phone || "");
-  const title = toSelf ? "שליחת דוח לעצמי" : "שליחת דוח שיעור";
-  const targetText = toSelf ? "משה וויצמן (עצמי)" : full(x);
-  const noteText = toSelf
-    ? "המספר שלך (050-6273227) מולא מראש."
-    : (c?.phone ? "המספר מרשימת התלמידים." : "אין מספר ברשימה. הקלידו את המספר כאן.");
+  const prefill = c?.phone || "";
+  const noteText = c?.phone ? "המספר מרשימת התלמידים." : "אין מספר ברשימה. הקלידו את המספר כאן.";
   d.className = "doc";
-  d.innerHTML = `<h2 style="margin:0">${title}</h2>
-    <p>אל: <b>${esc(targetText)}</b><br>שיעור מ-<b>${fmt(x.date)}</b></p>
+  d.innerHTML = `<h2 style="margin:0">שליחת דוח שיעור</h2>
+    <p>אל: <b>${esc(full(x))}</b><br>שיעור מ-<b>${fmt(x.date)}</b></p>
     <div style="margin-bottom:8px">
       <label class="f">מספר טלפון<input id="sphone" type="tel" value="${esc(prefill)}" placeholder="050-0000000" style="direction:ltr;text-align:right"></label>
     </div>
     <div class="mut" id="smsg" role="status" style="margin-bottom:10px">${noteText}</div>
-    <button type="button" class="wa" id="step1">${WAICON} ${toSelf ? "שלח לעצמי" : "שלח לתלמיד/ה"}</button>
+    <button type="button" class="wa" id="step1">${WAICON} שלח לתלמיד/ה</button>
     <button type="button" id="shut" style="margin-top:8px;width:100%">ביטול</button>`;
   d.showModal();
   $("#shut").onclick = () => d.close();
   $("#step1").onclick = () => {
     const phone = $("#sphone").value.trim();
     if (!intl(phone)) { $("#smsg").textContent = "המספר לא תקין. בדקו ונסו שוב."; return; }
-    if (!toSelf && !x.demo && phone !== c?.phone) setContact(x.first, x.last, phone);
+    if (!x.demo && phone !== c?.phone) setContact(x.first, x.last, phone);
     d.innerHTML = `<h2 style="margin:0">אישור שליחה</h2>
       <p>לשלוח את הדוח של <b>${esc(full(x))}</b><br>מתאריך <b>${fmt(x.date)}</b><br>למספר <b dir="ltr">${esc(phone)}</b>?</p>
       <button type="button" class="wa" id="step2">${WAICON} כן, אני מאשר לשלוח</button>
       <button type="button" id="shut" style="margin-top:8px;width:100%">לא, חזור</button>`;
-    $("#shut").onclick = () => sendReport(x, toSelf);
-    $("#step2").onclick = () => shareStep(x, phone, toSelf);
+    $("#shut").onclick = () => sendReport(x);
+    $("#step2").onclick = () => shareStep(x, phone);
   };
 }
 
-async function shareStep(x, phone, toSelf = false) {
+async function shareStep(x, phone) {
   await loadFonts();
   const d = $("#dlg");
   const cv = drawDoc(x);
-  const greeting = toSelf
-    ? `דוח שיעור של ${full(x)} (${fmt(x.date)}).`
-    : `היי ${x.first}, זה דוח השיעור שלך.`;
+  const greeting = `היי ${x.first}, זה דוח השיעור שלך.`;
   const link = "https://wa.me/" + intl(phone) + "?text=" + encodeURIComponent(`${greeting}\n\n${asText(x)}`);
   d.innerHTML = `<h2 style="margin:0">צ׳אט הוואטסאפ נפתח אוטומטית</h2>
     <p class="mut" style="margin-top:6px">שמרו את תמונת הדוח בטלפון וצרפו אותה לצ׳אט שנפתח:</p>
@@ -1298,13 +1395,15 @@ async function openDoc(x) {
   const cv = drawDoc(x);
   const d = $("#dlg");
   d.className = "doc";
-  d.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px">
+  d.innerHTML = `<div style="position:sticky;top:-14px;background:#fff;padding:10px 0 8px;margin:-10px 0 6px;z-index:5;border-bottom:1.5px solid #d9e1ee;display:flex;flex-direction:column;gap:8px">
       <button type="button" class="pri" id="png">🖼 שמור כתמונה</button>
-      <button type="button" id="pdf">📄 שמור כ-PDF</button>
+      <div style="display:flex;gap:8px">
+        <button type="button" id="pdf" style="flex:1">📄 שמור כ-PDF</button>
+        <button type="button" id="shut" style="flex:1">סגור</button>
+      </div>
       <div class="mut" id="dmsg" role="status"></div>
     </div>
-    <img alt="אישור סיכום שיעור של ${esc(full(x))}" src="${cv.toDataURL("image/png")}">
-    <button type="button" id="shut" style="width:100%">סגור</button>`;
+    <img alt="אישור סיכום שיעור של ${esc(full(x))}" src="${cv.toDataURL("image/png")}">`;
   d.showModal();
   d.scrollTop = 0;
   const name = ("סיכום שיעור " + full(x) + " " + x.date).replace(/[^\p{L}\p{N} _.-]/gu, "");
@@ -1386,14 +1485,13 @@ function results() {
   const g = byStudent(l);
   const all = byStudent(Object.values(items));
   const demoExists = Object.values(items).some(x => x.demo);
-  const single = Object.keys(g).length === 1;
   const badge = x => x.paid === "no" ? `<span class="due">לא שולם</span>` : "";
 
   const lesson = x => `<details data-id="${esc(x.id)}" ${x.id === openId ? "open" : ""}>
-      <summary><span><b>${fmt(x.date)}</b> <span class="mut">${esc(x.time)} · שיעור ${lessonNo(x)}</span></span>${badge(x)}</summary>
+      <summary><span><b>${fmt(x.date)}</b> <span class="mut">${esc(x.time)} · ${esc(x.duration || "רגיל")} · שיעור ${lessonNo(x)}</span></span>${badge(x)}</summary>
       ${view(x)}
       <div class="acts">
-        <button type="button" class="wa" data-act="sendself" data-id="${esc(x.id)}">${WAICON} שלח לעצמי</button>
+        <button type="button" class="wa" data-act="sendtext" data-id="${esc(x.id)}">${WAICON} שליחה כטקסט ב-WhatsApp</button>
         <button type="button" class="wa" data-act="send" data-id="${esc(x.id)}">${WAICON} שלח לתלמיד/ה</button>
         <button type="button" class="pri" style="flex:1 1 100%;padding:11px" data-act="doc" data-id="${esc(x.id)}">שמור כתמונה / PDF</button>
         ${x.paid !== "yes" ? `<button type="button" data-act="paid" data-id="${esc(x.id)}">✓ התשלום התקבל</button>` : ""}
@@ -1403,17 +1501,45 @@ function results() {
       </div>
     </details>`;
 
+  // Dedicated "תיק תלמיד" view when a student is selected
+  if (selectedStu && all[selectedStu]) {
+    const stuLessons = all[selectedStu];
+    const firstItem = stuLessons[0];
+    const stuContact = contacts[selectedStu];
+    const totalW = sumWeight(stuLessons);
+    const dueCount = stuLessons.filter(y => y.paid === "no").length;
+    const paidSum = stuLessons.filter(y => y.paid === "yes").reduce((s, y) => s + (Number(y.amount) || 0), 0);
+    const dueSum = stuLessons.filter(y => y.paid === "no").reduce((s, y) => s + (Number(y.amount) || 0), 0);
+    return `<section class="stu-folder" aria-label="תיק תלמיד">
+      <div class="stu-folder-hd">
+        <div class="stu-folder-title">
+          <span class="av" style="border-color:#fff">${esc((firstItem.first?.[0] || "") + (firstItem.last?.[0] || ""))}</span>
+          <div style="min-width:0">
+            <b>${esc(full(firstItem))}</b>
+            <span dir="ltr" style="text-align:right">${esc(stuContact?.phone || "ללא מספר שמור")}</span>
+          </div>
+        </div>
+        <button type="button" class="close-x" data-act="closestu" aria-label="סגור תיק תלמיד">✕</button>
+      </div>
+      <div class="stu-folder-stats">
+        <div class="stu-folder-stat"><b>${totalW}</b><span>שיעורים</span></div>
+        <div class="stu-folder-stat"><b>₪${paidSum}</b><span>שולם</span></div>
+        <div class="stu-folder-stat"><b style="${dueCount ? "color:var(--bad)" : ""}">${dueCount ? dueCount + (dueSum ? ` (₪${dueSum})` : "") : "0"}</b><span>לא שולם</span></div>
+      </div>
+      <div class="in" style="padding-top:12px">
+        ${stuLessons.map(lesson).join("")}
+      </div>
+    </section>`;
+  }
+
   return Object.entries(g).sort((a, b) => full(a[1][0]).localeCompare(full(b[1][0]), "he")).map(([k, a]) => {
     const due = all[k].filter(x => x.paid === "no").length;
     const x = a[0];
-    return `<details class="stu" data-k="${esc(k)}" ${single || openStu.has(k) || a.some(y => y.id === openId) ? "open" : ""}>
-      <summary>
-        <span class="av">${esc((x.first?.[0] || "") + (x.last?.[0] || ""))}</span>
-        <span class="who"><b>${esc(full(x))}</b><span class="mut">${sumWeight(all[k])} שיעורים · אחרון ${fmt(all[k][0].date)}</span></span>
-        ${due ? `<span class="due">${due} לא שולמו</span>` : ""}
-      </summary>
-      <div class="in">${a.map(lesson).join("")}</div>
-    </details>`;
+    return `<button type="button" class="stu-card" data-act="openstu" data-k="${esc(k)}">
+      <span class="av">${esc((x.first?.[0] || "") + (x.last?.[0] || ""))}</span>
+      <span class="who"><b>${esc(full(x))}</b><span class="mut">${sumWeight(all[k])} שיעורים · אחרון ${fmt(all[k][0].date)}</span></span>
+      ${due ? `<span class="due">${due} לא שולמו</span>` : `<span class="mut" style="font-size:1.1rem">◀</span>`}
+    </button>`;
   }).join("") + (demoExists ? `<button type="button" data-act="rmdemo">מחק את הדוגמאות</button>` : "");
 }
 
@@ -1622,8 +1748,18 @@ document.addEventListener("click", async e => {
   if (a === "tab") {
     tab = b.dataset.t;
     openId = "";
+    selectedStu = "";
     if (tab === "db") { q = { text: "", first: "", last: "", date: "" }; onlyDue = false; }
     render(true);
+  } else if (a === "openstu") {
+    selectedStu = b.dataset.k || "";
+    openId = "";
+    render(true);
+  } else if (a === "closestu") {
+    selectedStu = "";
+    openId = "";
+    render();
+    $("#q-text")?.focus();
   } else if (a === "pick") {
     const k = b.dataset.k, v = b.dataset.v;
     form[k] = (k === "paid" || k === "pickup" || k === "duration" || k === "time") && form[k] === v ? "" : v;
@@ -1662,10 +1798,10 @@ document.addEventListener("click", async e => {
     (form.first || form.notes.trim()) ? confirmBox("לנקות את מה שמילאתם?", go) : go();
   } else if (a === "doc" && x) {
     openDoc(x);
-  } else if (a === "sendself" && x) {
-    sendReport(x, true);
+  } else if (a === "sendtext" && x) {
+    shareWhatsAppText(x);
   } else if (a === "send" && x) {
-    sendReport(x, false);
+    sendReport(x);
   } else if (a === "fillstu" && x) {
     form.first = x.first;
     form.last = x.last;
@@ -1734,6 +1870,7 @@ document.addEventListener("click", async e => {
   } else if (a === "reset") {
     q = { text: "", first: "", last: "", date: "" };
     onlyDue = false;
+    selectedStu = "";
     render();
   } else if (a === "demo") {
     demo();
@@ -1789,6 +1926,7 @@ document.addEventListener("input", e => {
   }
   if (d.q) {
     q[d.q] = e.target.value;
+    selectedStu = "";
     const res = $("#res");
     if (res) res.innerHTML = results();
   }
